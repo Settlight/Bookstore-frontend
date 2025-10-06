@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bookstore Frontend</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #333;
+      margin-top: 30px;
+      text-shadow: 1px 1px 2px #ccc;
+    }
+
+    #books {
+      list-style: none;
+      padding: 0;
+      margin: 20px 0;
+      width: 90%;
+      max-width: 700px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    #books li {
+      background-color: #fff;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 16px;
+    }
+
+    #books li:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    .title {
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 5px;
+      color: #2c3e50;
+    }
+
+    .author {
+      font-style: italic;
+      margin-bottom: 10px;
+      color: #34495e;
+    }
+
+    .price {
+      font-weight: bold;
+      color: #27ae60;
+      align-self: flex-end;
+    }
+
+    p.error {
+      color: red;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Book List 📚</h1>
+  <ul id="books"></ul>
+
+  <script>
+    async function loadBooks() {
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/v1/books/');
+        if (!res.ok) throw new Error('Network response was not ok ' + res.status);
+        const data = await res.json();
+        const ul = document.getElementById('books');
+        ul.innerHTML = '';
+        data.forEach(b => {
+          const li = document.createElement('li');
+          // Використовуємо author_names з серіалізатора
+          const authors = b.author_names || b.authors.map(a => a.name).join(', ');
+          li.innerHTML = `
+            <div class="title">${b.title}</div>
+            <div class="author">by ${authors}</div>
+            <div class="price">$${b.price}</div>
+          `;
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        document.body.insertAdjacentHTML('beforeend', `<p class="error">Error: ${err.message}</p>`);
+      }
+    }
+
+    loadBooks();
+  </script>
+</body>
+</html>
